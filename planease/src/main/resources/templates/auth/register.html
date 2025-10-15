@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='Register — PlanEase')}"></head>
+<body class="auth-bg">
+  <main class="auth-wrap">
+    <section class="glass-card">
+      <div class="user-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M4 20c0-4 4-6 8-6s8 2 8 6" 
+                fill="none" stroke-width="2" stroke="currentColor"></path>
+        </svg>
+      </div>
+
+      <h1 class="auth-title">Register</h1>
+
+      <form th:action="@{/auth/register}" method="post" class="auth-form" novalidate>
+        <!-- שם משתמש -->
+        <label class="field">
+          <span class="field__icon">@</span>
+          <input type="text" name="username" placeholder="שם משתמש" required />
+        </label>
+
+        <!-- מייל -->
+        <label class="field">
+          <span class="field__icon">✉️</span>
+          <input type="email" name="email" placeholder="מייל" required />
+        </label>
+
+        <!-- סיסמה -->
+        <label class="field">
+          <span class="field__icon">🔒</span>
+          <input id="password" type="password" name="password"
+                 placeholder="סיסמה חזקה"
+                 minlength="8"
+                 pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}"
+                 title="לפחות 8 תווים, אות גדולה, אות קטנה, ספרה ותו מיוחד"
+                 aria-describedby="pwHelp"
+                 required />
+        </label>
+        <small id="pwHelp" class="muted small">
+          חייב: 8+ תווים, אות גדולה, אות קטנה, ספרה ותו מיוחד.
+        </small>
+
+        <!-- אימות סיסמה -->
+        <label class="field">
+          <span class="field__icon">✅</span>
+          <input id="confirmPassword" type="password" name="confirmPassword"
+                 placeholder="אימות סיסמה" required />
+        </label>
+
+        <!-- הודעת שגיאה -->
+        <p id="matchMsg" class="form-error" style="display:none;">הסיסמאות אינן תואמות.</p>
+
+        <!-- CSRF -->
+        <input type="hidden" th:if="${_csrf != null}"
+               th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <!-- כפתור הרשמה -->
+        <button id="submitBtn" class="btn-auth btn-sage" type="submit" disabled>
+          צור חשבון
+        </button>
+
+        <p class="muted small center">
+          כבר יש לך חשבון? <a th:href="@{/auth/login}">התחברי</a>
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    (function(){
+      const pw = document.getElementById('password');
+      const cpw = document.getElementById('confirmPassword');
+      const btn = document.getElementById('submitBtn');
+      const msg = document.getElementById('matchMsg');
+
+      const strongRe = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
+      function validate(){
+        const strong = strongRe.test(pw.value);
+        const match  = cpw.value.length > 0 && pw.value === cpw.value;
+
+        // סימון ויזואלי
+        pw.classList.toggle('is-valid', strong);
+        pw.classList.toggle('is-invalid', pw.value.length>0 && !strong);
+
+        cpw.classList.toggle('is-valid', match);
+        cpw.classList.toggle('is-invalid', cpw.value.length>0 && !match);
+
+        // הודעת שגיאה
+        msg.style.display = (cpw.value.length>0 && !match) ? 'block' : 'none';
+
+        // נעילת כפתור
+        btn.disabled = !(strong && match);
+      }
+
+      pw.addEventListener('input', validate);
+      cpw.addEventListener('input', validate);
+    })();
+  </script>
+</body>
+</html>

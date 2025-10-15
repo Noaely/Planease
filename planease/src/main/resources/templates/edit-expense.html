@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: head('Edit Expense — PlanEase')"></head>
+<body class="form-body">
+  <div th:replace="fragments/header :: header"></div>
+
+  <div class="form-box">
+    <h2>Edit Expense</h2>
+
+    <form th:action="@{'/event/expense/' + ${index} + '/update'}" method="POST" onsubmit="return validateExpenseForm()">
+      <input type="text"   name="description" id="desc"  placeholder="Description" th:value="${expense.expenseDescription}" required />
+      <input type="number" name="price"       id="price" placeholder="Price (₪)" th:value="${expense.expensePrice}" step="0.01" min="0" required />
+
+      <select name="category" id="cat" required>
+        <option th:each="c : ${categories}"
+                th:value="${c}"
+                th:text="${c}"
+                th:selected="${c == expense.category}">VENUE</option>
+      </select>
+
+      <div class="muted sm" style="margin:.5rem 0 0;">
+        Date created: <span th:text="${expense.expenseDate}">2025-08-10</span>
+      </div>
+
+      <div style="display:flex; gap:.6rem; justify-content:flex-end; margin-top:.6rem;">
+        <a th:href="@{/event/expenses}" class="btn btn--ghost">Cancel</a>
+        <button type="submit" class="btn btn--primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    function validateExpenseForm(){
+      const d = document.getElementById('desc').value.trim();
+      const p = parseFloat(document.getElementById('price').value);
+      const c = document.getElementById('cat').value;
+      return !!(d && !isNaN(p) && p >= 0 && c);
+    }
+  </script>
+
+  <div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>

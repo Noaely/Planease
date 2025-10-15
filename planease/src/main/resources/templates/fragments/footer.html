@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body th:fragment="footer">
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <span class="brand">PlanEase</span>
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/policy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </nav>
+      <small>© <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}">2025</span> PlanEase</small>
+    </div>
+  </footer>
+</body>
+</html>

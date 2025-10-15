@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Checklist — PlanEase</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+</head>
+<body>
+  <div th:replace="~{fragments/header :: header}"></div>
+
+  <main class="container checklist-page">
+    <h1 class="section__title">Event Checklist</h1>
+
+    <!-- Progress -->
+    <section class="card checklist-progress">
+      <div class="progress-wrapper">
+        <div class="progress-bar">
+          <div id="progressBar"></div>
+        </div>
+        <span id="progressLabel">0% (0/0)</span>
+      </div>
+    </section>
+
+    <!-- Add Task -->
+    <section class="card">
+      <div class="section-header">
+        <h2>Add Task</h2>
+      </div>
+
+      <form id="addTaskForm" autocomplete="off">
+        <div class="grid" style="grid-template-columns: 1.2fr 0.8fr auto; gap: .8rem;">
+          <input id="taskTitle" name="title" type="text" placeholder="Task title (e.g., Book the photographer)" required />
+          <input id="taskDue" name="due" type="date" required />
+          <button class="btn btn--primary" type="submit">Add</button>
+        </div>
+        <p id="formMsg" class="form-error" style="display:none;"></p>
+      </form>
+    </section>
+
+    <!-- Upcoming Tasks -->
+    <section class="card checklist-upcoming">
+      <div class="section-header">
+        <h2>Upcoming Tasks</h2>
+      </div>
+      <table class="table" id="upcomingTable">
+        <thead>
+          <tr>
+            <th>Done</th>
+            <th>Task</th>
+            <th>Due Date</th>
+            <th class="actions">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- יתווסף דינמית -->
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Completed Tasks -->
+    <section class="card checklist-completed">
+      <h2>Completed Tasks</h2>
+      <table class="table" id="completedTable">
+        <thead>
+          <tr>
+            <th>Done</th>
+            <th>Task</th>
+            <th>Completed On</th>
+            <th class="actions">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- יתווסף דינמית -->
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    // ---- Storage Keys (אפשר בהמשך לשלב eventId ו/או user לשמות המפתחות) ----
+    const LS_KEY = 'planease_checklist_v1';
+
+    // ---- State ----
+    let tasks = {
+      upcoming: [
+        // דוגמאות לטעינה ראשונית אם אין כלום ב-localStorage:
+        // { title: "Book the photographer", due: "2025-09-15" },
+        // { title: "Finalize guest list",   due: "2025-09-30" }
+      ],
+      completed: [
+        // { title: "Booked venue", completedOn: "2025-08-20" }
+      ]
+    };
+
+    // ---- Elements ----
+    const upcomingTbody  = document.querySelector('#upcomingTable tbody');
+    const completedTbody = document.querySelector('#completedTable tbody');
+    const bar   = document.getElementById('progressBar');
+    const label = document.getElementById('progressLabel');
+
+    const addForm = document.getElementById('addTaskForm');
+    const taskTitle = document.getElementById('taskTitle');
+    const taskDue   = document.getElementById('taskDue');
+    const formMsg   = document.getElementById('formMsg');
+
+    // ---- Utils: Load/Save ----
+    function loadFromLS() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            tasks = {
+              upcoming: Array.isArray(parsed.upcoming) ? parsed.upcoming : [],
+              completed: Array.isArray(parsed.completed) ? parsed.completed : []
+            };
+          }
+        } else {
+          // אם אין נתונים שמורים, נוכל להוסיף 2 משימות דוגמא (לא חובה)
+          tasks.upcoming = [
+            { title: "Book the photographer", due: "2025-09-15" },
+            { title: "Finalize guest list",   due: "2025-09-30" }
+          ];
+          tasks.completed = [
+            { title: "Booked venue", completedOn: "2025-08-20" }
+          ];
+        }
+      } catch (e) {
+        console.warn('Checklist localStorage load failed:', e);
+      }
+    }
+    function saveToLS() {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify(tasks));
+      } catch (e) {
+        console.warn('Checklist localStorage save failed:', e);
+      }
+    }
+
+    // ---- Renderers ----
+    function render() {
+      // Upcoming
+      upcomingTbody.innerHTML = '';
+      tasks.upcoming.forEach((t, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><input type="checkbox" class="task-check" data-type="upcoming" data-index="${idx}" aria-label="Mark task as done"></td>
+          <td>${escapeHtml(t.title)}</td>
+          <td>${t.due ? escapeHtml(t.due) : ''}</td>
+          <td class="actions">
+            <button class="btn btn--ghost delete-btn" data-type="upcoming" data-index="${idx}">Delete</button>
+          </td>
+        `;
+        upcomingTbody.appendChild(tr);
+      });
+
+      // Completed
+      completedTbody.innerHTML = '';
+      tasks.completed.forEach((t, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><input type="checkbox" class="task-check" data-type="completed" data-index="${idx}" checked aria-label="Unmark task"></td>
+          <td>${escapeHtml(t.title)}</td>
+          <td>${t.completedOn ? escapeHtml(t.completedOn) : ''}</td>
+          <td class="actions">
+            <button class="btn btn--ghost mark-btn" data-type="completed" data-index="${idx}">Undo</button>
+            <button class="btn btn--ghost delete-btn" data-type="completed" data-index="${idx}">Delete</button>
+          </td>
+        `;
+        completedTbody.appendChild(tr);
+      });
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const total = tasks.upcoming.length + tasks.completed.length;
+      const done  = tasks.completed.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      bar.style.width = pct + '%';
+      label.textContent = `${pct}% (${done}/${total})`;
+    }
+
+    // ---- Actions ----
+    function addTask(title, due) {
+      tasks.upcoming.push({ title, due: due || '' });
+      saveToLS();
+      render();
+    }
+
+    function markAsDone(index) {
+      const t = tasks.upcoming.splice(index, 1)[0];
+      const today = new Date().toISOString().slice(0, 10);
+      tasks.completed.push({ title: t.title, completedOn: today });
+      saveToLS();
+      render();
+    }
+
+    function undoCompleted(index) {
+      const t = tasks.completed.splice(index, 1)[0];
+      tasks.upcoming.push({ title: t.title, due: '' });
+      saveToLS();
+      render();
+    }
+
+    function deleteTask(type, index) {
+      if (type === 'upcoming') {
+        tasks.upcoming.splice(index, 1);
+      } else {
+        tasks.completed.splice(index, 1);
+      }
+      saveToLS();
+      render();
+    }
+
+    // ---- Event Handlers ----
+    addForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      formMsg.style.display = 'none';
+      const title = (taskTitle.value || '').trim();
+      const due   = (taskDue.value || '').trim();
+
+      if (!title) {
+        formMsg.textContent = 'Please enter a task title.';
+        formMsg.style.display = 'block';
+        return;
+      }
+      // אימות תאריך בסיסי (אופציונלי)
+      if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) {
+        formMsg.textContent = 'Please use a valid due date (YYYY-MM-DD).';
+        formMsg.style.display = 'block';
+        return;
+      }
+      addTask(title, due);
+      addForm.reset();
+      taskTitle.focus();
+    });
+
+    document.addEventListener('click', (e) => {
+      // Mark / Undo
+      if (e.target.classList.contains('mark-btn')) {
+        const type = e.target.getAttribute('data-type');
+        const idx  = +e.target.getAttribute('data-index');
+        if (type === 'upcoming') {
+          markAsDone(idx);
+        } else {
+          undoCompleted(idx);
+        }
+      }
+      // Delete
+      if (e.target.classList.contains('delete-btn')) {
+        const type = e.target.getAttribute('data-type');
+        const idx  = +e.target.getAttribute('data-index');
+        deleteTask(type, idx);
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      // Checkbox behavior
+      if (e.target.classList.contains('task-check')) {
+        const type = e.target.getAttribute('data-type');
+        const idx  = +e.target.getAttribute('data-index');
+        if (type === 'upcoming' && e.target.checked) {
+          markAsDone(idx);
+        } else if (type === 'completed' && !e.target.checked) {
+          undoCompleted(idx);
+        }
+      }
+    });
+
+    // ---- Security helper for HTML injection ----
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ---- Init ----
+    loadFromLS();
+    render();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='Edit Guest — PlanEase')}"></head>
+<body class="auth-bg">
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="auth-wrap">
+  <section class="glass-card">
+    <h1 class="auth-title">Edit Guest</h1>
+
+    <form th:action="@{'/event/guest/' + ${index} + '/update'}" method="post" class="auth-form">
+      <label class="field"><span class="field__icon">👤</span>
+        <input type="text" name="name" th:value="${guest.guestName}" required />
+      </label>
+      <label class="field"><span class="field__icon">✉️</span>
+        <input type="email" name="email" th:value="${guest.guestEmail}" required />
+      </label>
+      <label class="field"><span class="field__icon">📱</span>
+        <input type="text" name="phone" th:value="${guest.guestPhoneNum}" required />
+      </label>
+      <label class="field"><span class="field__icon">📌</span>
+        <select name="status">
+          <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                  th:selected="${s == guest.guestStatus}">ATTENDING</option>
+        </select>
+      </label>
+      <button type="submit" class="btn-auth btn-gold">Save</button>
+    </form>
+  </section>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

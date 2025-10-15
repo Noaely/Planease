@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='Create Event — PlanEase')}"></head>
+<body class="auth-bg"> <!-- נשים כאן את הרקע עם תמונה -->
+  <div th:replace="~{fragments/header :: header}"></div>
+
+  <main class="auth-wrap">
+    <section class="glass-card">
+      <h1 class="auth-title">Create Event</h1>
+
+      <form th:action="@{/event/create}" method="post" class="auth-form">
+        <!-- בעל האירוע -->
+        <label class="field">
+          <span class="field__icon"></span>
+          <input type="text" name="ownerName" placeholder="Owner Name" required />
+        </label>
+
+        <!-- תאריך -->
+        <label class="field">
+          <span class="field__icon"></span>
+          <input type="date" name="eventDate" required />
+        </label>
+
+        <!-- מיקום -->
+        <label class="field">
+          <span class="field__icon"></span>
+          <input type="text" name="location" placeholder="Location" required />
+        </label>
+
+        <!-- מספר מוזמנים -->
+        <label class="field">
+          <span class="field__icon"></span>
+          <input type="number" name="numberOfGuests" min="1" placeholder="Number of Guests" />
+        </label>
+
+        <!-- תקציב כולל -->
+        <label class="field">
+          <span class="field__icon"></span>
+          <input type="number" name="budget" step="0.01" min="0" placeholder="Total Budget" required />
+        </label>
+
+        <!-- כפתור יצירה -->
+        <button class="btn-auth btn-gold" type="submit">Create</button>
+      </form>
+    </section>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

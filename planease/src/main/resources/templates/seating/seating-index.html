@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='סידורי ישיבה — PlanEase')}"></head>
+<body class="seating">
+  <header th:replace="~{fragments/header :: header}"></header>
+
+  <main class="section">
+    <div class="container">
+      <h1 class="section__title">סידורי ישיבה</h1>
+
+      <div class="tables-grid">
+        <!-- tables: List<TableView> עם שדות: id, name, note, capacity, guests(List<Guest>) -->
+        <article class="card" th:each="t : ${tables}">
+          <div class="header-compact">
+            <h2 class="section__subtitle" th:text="${t.name}">שם שולחן</h2>
+            <div class="pill capacity-pill">
+              <span class="label">תפוסה</span>
+              <strong th:text="${#lists.size(t.guests)} + ' / ' + ${t.capacity}">0 / 10</strong>
+            </div>
+          </div>
+
+          <p class="muted small subtle-note" th:if="${t.note}" th:text="${t.note}">מסר לשולחן</p>
+
+          <div class="card-actions">
+            <a class="btn btn--primary" th:href="@{|/seating/table/${t.id}|}">כניסה לשולחן</a>
+          </div>
+        </article>
+
+        <div th:if="${#lists.isEmpty(tables)}" class="card center">
+          עדיין לא הוגדרו שולחנות לסידורי ישיבה.
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

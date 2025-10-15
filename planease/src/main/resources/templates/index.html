@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='PlanEase — Effortless Event Planning')}"></head>
+<body th:with="homepage=${true}">
+  <div th:replace="~{fragments/header :: header}"></div>
+
+  <!-- HERO – תמונה (בלי וידאו) -->
+  <section class="hero" style="--hero:url('/imgs/hero-home.jpg')">
+    <div class="container hero__content">
+      <h1>Effortless Events.<br/>Exceptional Taste.</h1>
+      <p>Plan, budget, and manage guests in one elegant workspace — with branded invites and smart reminders.</p>
+      <div class="cta">
+        <a class="btn btn--primary" th:href="@{/event/create}">Create Your Event</a>
+        <a class="btn btn--ghost" href="#how">How it works</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mini Report (מחובר/ת) -->
+  <section class="section container" th:if="${loggedIn}">
+    <div th:if="${event != null}">
+      <h2 class="section__title">Your Upcoming Event</h2>
+      <div class="report-grid">
+        <div class="card report-card">
+          <h3>Countdown</h3>
+          <div id="countdown" th:data-date="${event.evDate}"></div>
+        </div>
+        <div class="card report-card">
+          <h3>Guests</h3>
+          <canvas id="guestsChart"
+                  th:data-yes="${report.rsvpYes}"
+                  th:data-no="${report.rsvpNo}"
+                  th:data-none="${report.rsvpNoResponse}"></canvas>
+        </div>
+        <div class="card report-card">
+          <h3>Budget</h3>
+          <canvas id="budgetChart"
+                  th:data-total="${report.totalBudget}"
+                  th:data-remaining="${report.remainingBudget}"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS – אינפוגרפיקה (השראה מהתמונה השנייה) -->
+  <section id="how" class="section container" th:if="${!loggedIn}">
+    <h2 class="section__title">How it works</h2>
+    <ol class="hiw">
+      <li class="hiw__item">
+        <div class="hiw__bullet">01</div>
+        <div class="hiw__pill"><span class="hiw__title">Create your first event</span><span class="hiw__text">Pick a date, venue and budget</span></div>
+      </li>
+      <li class="hiw__item">
+        <div class="hiw__bullet">02</div>
+        <div class="hiw__pill"><span class="hiw__title">Set your budget</span><span class="hiw__text">Track expenses as you go</span></div>
+      </li>
+      <li class="hiw__item">
+        <div class="hiw__bullet">03</div>
+        <div class="hiw__pill"><span class="hiw__title">Create guest list</span><span class="hiw__text">Send branded invites & reminders</span></div>
+      </li>
+      <li class="hiw__item">
+        <div class="hiw__bullet">04</div>
+        <div class="hiw__pill"><span class="hiw__title">Enjoy</span><span class="hiw__text">Everything in one place</span></div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- INSPIRATION – סליידרים לפי קטגוריות -->
+  <section class="section container">
+    <h2 class="section__title">Venue Inspiration</h2>
+
+    <h3 class="section__subtitle">Modern Garden</h3>
+    <div class="slider" data-slider>
+      <button class="slider__btn prev" type="button" data-prev>‹</button>
+      <div class="slider__track" data-track>
+        <!-- תמונות זמניות (תחליפי שלך) -->
+        <div class="slide"><img src="/imgs/placeholders/garden-1.jpg" alt="Modern garden 1"></div>
+        <div class="slide"><img src="/imgs/placeholders/garden-2.jpg" alt="Modern garden 2"></div>
+        <div class="slide"><img src="/imgs/placeholders/garden-3.jpg" alt="Modern garden 3"></div>
+        <div class="slide"><img src="/imgs/placeholders/garden-4.jpg" alt="Modern garden 4"></div>
+      </div>
+      <button class="slider__btn next" type="button" data-next>›</button>
+    </div>
+
+    <h3 class="section__subtitle" style="margin-top:22px">Elegant Ballroom</h3>
+    <div class="slider" data-slider>
+      <button class="slider__btn prev" type="button" data-prev>‹</button>
+      <div class="slider__track" data-track>
+        <div class="slide"><img src="/imgs/placeholders/ballroom-1.jpg" alt="Ballroom 1"></div>
+        <div class="slide"><img src="/imgs/placeholders/ballroom-2.jpg" alt="Ballroom 2"></div>
+        <div class="slide"><img src="/imgs/placeholders/ballroom-3.jpg" alt="Ballroom 3"></div>
+        <div class="slide"><img src="/imgs/placeholders/ballroom-4.jpg" alt="Ballroom 4"></div>
+      </div>
+      <button class="slider__btn next" type="button" data-next>›</button>
+    </div>
+
+    <h3 class="section__subtitle" style="margin-top:22px">Noon Event</h3>
+    <div class="slider" data-slider>
+      <button class="slider__btn prev" type="button" data-prev>‹</button>
+      <div class="slider__track" data-track>
+        <div class="slide"><img src="/imgs/placeholders/noon-1.jpg" alt="Noon 1"></div>
+        <div class="slide"><img src="/imgs/placeholders/noon-2.jpg" alt="Noon 2"></div>
+        <div class="slide"><img src="/imgs/placeholders/noon-3.jpg" alt="Noon 3"></div>
+      </div>
+      <button class="slider__btn next" type="button" data-next>›</button>
+    </div>
+
+    <h3 class="section__subtitle" style="margin-top:22px">Small Event</h3>
+    <div class="slider" data-slider>
+      <button class="slider__btn prev" type="button" data-prev>‹</button>
+      <div class="slider__track" data-track>
+        <div class="slide"><img src="/imgs/placeholders/small-1.jpg" alt="Small 1"></div>
+        <div class="slide"><img src="/imgs/placeholders/small-2.jpg" alt="Small 2"></div>
+        <div class="slide"><img src="/imgs/placeholders/small-3.jpg" alt="Small 3"></div>
+      </div>
+      <button class="slider__btn next" type="button" data-next>›</button>
+    </div>
+  </section>
+
+  <!-- VENDORS – סליידר כרטיסים -->
+  <section id="vendors" class="section container">
+    <h2 class="section__title">Recommended Vendors</h2>
+    <div class="slider" data-slider>
+      <button class="slider__btn prev" type="button" data-prev>‹</button>
+      <div class="slider__track" data-track>
+        <div class="vendor-card slide">
+          <img src="/imgs/placeholders/vendor-dj.jpg" alt="DJ">
+          <h3>DJ Michael</h3>
+          <p class="muted small">Music & Entertainment</p>
+          <a href="#" target="_blank" rel="noopener">Visit site</a>
+        </div>
+        <div class="vendor-card slide">
+          <img src="/imgs/placeholders/vendor-flower.jpg" alt="Florist">
+          <h3>Flower & Bloom</h3>
+          <p class="muted small">Floral Design</p>
+          <a href="#" target="_blank" rel="noopener">Visit site</a>
+        </div>
+        <div class="vendor-card slide">
+          <img src="/imgs/placeholders/vendor-photo.jpg" alt="Photography">
+          <h3>Golden Lens</h3>
+          <p class="muted small">Photography</p>
+          <a href="#" target="_blank" rel="noopener">Visit site</a>
+        </div>
+      </div>
+      <button class="slider__btn next" type="button" data-next>›</button>
+    </div>
+  </section>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/js/homepage.js"></script>
+
+  <!-- לוגיקה קטנה לכל הסליידרים (חיצים) -->
+  <script>
+    document.querySelectorAll('[data-slider]').forEach(slider=>{
+      const track = slider.querySelector('[data-track]');
+      const prev  = slider.querySelector('[data-prev]');
+      const next  = slider.querySelector('[data-next]');
+      const step  = 320; // פיקסלים ל"קליק"
+
+      prev?.addEventListener('click', ()=> track.scrollBy({left:-step, behavior:'smooth'}));
+      next?.addEventListener('click', ()=> track.scrollBy({left: step, behavior:'smooth'}));
+    });
+  </script>
+</body>
+</html>

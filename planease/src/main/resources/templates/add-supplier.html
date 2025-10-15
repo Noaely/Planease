@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='Add Supplier — PlanEase')}"></head>
+<body class="auth-bg">
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="auth-wrap">
+  <section class="glass-card">
+    <h1 class="auth-title">Add Supplier</h1>
+
+    <form th:action="@{/event/add-supplier}" method="post" class="auth-form">
+      <label class="field"><span class="field__icon">🏢</span>
+        <input type="text" name="name" placeholder="Supplier Name" required />
+      </label>
+
+      <label class="field"><span class="field__icon">📂</span>
+        <select name="category" required>
+          <option th:each="c : ${categories}" th:value="${c}" th:text="${c}">VENUE</option>
+        </select>
+      </label>
+
+      <label class="field"><span class="field__icon">💰</span>
+        <input type="number" name="fullPrice" placeholder="Full Price" step="0.01" min="0" required />
+      </label>
+
+      <label class="field"><span class="field__icon">💵</span>
+        <input type="number" name="depositAmount" placeholder="Deposit Amount" step="0.01" min="0" />
+      </label>
+
+      <label class="field"><span class="field__icon">📅</span>
+        <input type="date" name="dueDate" required />
+      </label>
+
+      <button type="submit" class="btn-auth btn-gold">Save Supplier</button>
+    </form>
+  </section>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

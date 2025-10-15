@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='Login — PlanEase')}"></head>
+<body class="auth-bg">
+  <main class="auth-wrap">
+    <section class="glass-card">
+      <div class="user-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M4 20c0-4 4-6 8-6s8 2 8 6"
+                fill="none" stroke-width="2" stroke="currentColor"></path>
+        </svg>
+      </div>
+
+      <h1 class="auth-title">Login</h1>
+
+      <form th:action="@{/auth/login}" method="post" class="auth-form">
+        <!-- שם משתמש / מייל -->
+        <label class="field">
+          <span class="field__icon">@</span>
+          <input type="text" name="username" placeholder="Email or Username" required />
+        </label>
+
+        <!-- סיסמה -->
+        <label class="field">
+          <span class="field__icon">🔒</span>
+          <input type="password" name="password" placeholder="Password" required />
+        </label>
+
+        <div class="auth-row">
+          <label class="check">
+            <input type="checkbox" name="remember-me" />
+            <span>Remember me</span>
+          </label>
+          <a th:href="@{/auth/forgot}" class="muted small">Forgot password?</a>
+        </div>
+
+        <!-- כפתור כניסה -->
+        <button class="btn-auth btn-rose" type="submit">LOGIN</button>
+
+        <p class="muted small center">
+          No account? <a th:href="@{/auth/register}">Create one</a>
+        </p>
+        <p class="form-error" th:if="${param.error}">Invalid credentials.</p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='Event Report — PlanEase')}"></head>
+<body>
+  <div th:replace="~{fragments/header :: header}"></div>
+
+  <main class="container" style="max-width:1100px;">
+    <h1 class="section__title" style="margin: 1rem 0;">Event Report</h1>
+
+    <!-- No report -->
+    <section th:if="${report == null or event == null}" class="card" style="padding:16px; margin:16px 0;">
+      <p>No event to show.</p>
+      <a class="btn btn--primary" th:href="@{/event/create}">Create Event</a>
+    </section>
+
+    <!-- Report -->
+    <section th:if="${report != null and event != null}" style="display:grid; gap:16px; grid-template-columns:1fr;">
+
+      <!-- ===== Event Summary ===== -->
+      <section class="card" style="padding:16px;">
+        <h2 style="margin-top:0;">Event Summary</h2>
+
+        <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;">
+          <p><b>Owner:</b> <span th:text="${event.ownerUsername}">owner</span></p>
+          <p><b>Location:</b> <span th:text="${event.evLocation}">Venue</span></p>
+          <p><b>Date:</b> <span th:text="${#temporals.format(report.eventDate, 'dd/MM/yyyy')}">01/01/2026</span></p>
+          <p>
+            <b>Status:</b>
+            <span th:if="${report.eventHasPassed}">Already took place</span>
+            <span th:if="${!report.eventHasPassed}" th:text="${report.daysUntilEvent} + ' days left'">10 days left</span>
+          </p>
+        </div>
+
+        <!-- Quick nav -->
+        <div class="cta" style="margin-top:10px; flex-wrap:wrap;">
+          <a class="btn btn--primary" th:href="@{/event/report}">Full report</a>
+          <a class="btn btn--ghost"   th:href="@{/event/guests}">View guests</a>
+          <a class="btn btn--ghost"   th:href="@{/event/expenses}">View expenses</a>
+          <a class="btn btn--ghost"   th:href="@{/event/suppliers}">View suppliers</a>
+        </div>
+      </section>
+
+      <!-- ===== Timeline / Countdown ===== -->
+      <section class="card" style="padding:16px;">
+        <h2 style="margin-top:0;">Days Until Event</h2>
+
+        <div id="countdownRow" style="font-size:14px; color:#444;">
+          <span><b>Event date:</b> <span th:text="${#temporals.format(report.eventDate, 'dd/MM/yyyy')}">01/01/2026</span></span>
+          <span style="margin-inline:8px;">•</span>
+          <span><b>Status:</b>
+            <span th:if="${report.eventHasPassed}">Already took place</span>
+            <span th:if="${!report.eventHasPassed}" th:text="${report.daysUntilEvent} + ' days left'">10 days left</span>
+          </span>
+        </div>
+
+        <!-- timeline bar -->
+        <div style="margin-top:8px;">
+          <div style="height:12px; background:#eee; border-radius:999px; overflow:hidden; position:relative;">
+            <div id="timelineFill" style="height:100%; background:#7c3aed; width:0%;"></div>
+            <div id="milestones" style="position:absolute; inset:0; pointer-events:none;"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:#666; margin-top:4px;">
+            <span>Today</span>
+            <span th:text="${#temporals.format(report.eventDate, 'dd/MM/yyyy')}">01/01/2026</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Visualizations Row ===== -->
+      <section class="card" style="padding:16px;">
+        <h2 style="margin-top:0;">Visualizations</h2>
+
+        <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start;">
+
+          <!-- Pie: Expenses by Category -->
+          <div>
+            <h3 style="margin:0 0 .4rem;">Expenses by Category</h3>
+            <canvas id="chartByCat" height="260" aria-label="Expenses by category" role="img"></canvas>
+            <div th:if="${#maps.isEmpty(expenseAmountByCategory)}" class="muted" style="margin-top:6px;">
+              No categorized expenses yet.
+            </div>
+          </div>
+
+          <!-- Bar: RSVP by Status ( במקום הטבלה ) -->
+          <div>
+            <h3 style="margin:0 0 .4rem;">RSVP by Status</h3>
+
+            <!-- Counters row -->
+            <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; font-size:14px;">
+              <div><b>Total:</b> <span th:text="${report.totalGuests}">0</span></div>
+              <div><b>Yes:</b> <span th:text="${report.rsvpYes}">0</span></div>
+              <div><b>No:</b> <span th:text="${report.rsvpNo}">0</span></div>
+              <div><b>No response:</b> <span th:text="${report.rsvpNoResponse}">0</span></div>
+              <div th:if="${report.eventHasPassed}"><b>Yes & came:</b> <span th:text="${report.yes_and_came}">0</span></div>
+              <div th:if="${report.eventHasPassed}"><b>Yes & no-show:</b> <span th:text="${report.yes_and_no_show}">0</span></div>
+            </div>
+
+            <!-- The chart instead of the table -->
+            <div style="margin-top:12px;">
+              <canvas id="chartRSVPBar" height="260" aria-label="RSVP by status (bar)" role="img"></canvas>
+              <div th:if="${report.totalGuests == 0}" class="muted" style="margin-top:6px;">No guests yet.</div>
+            </div>
+          </div>
+
+        </div>
+
+            <!-- ===== Suppliers ===== -->
+          <section class="card" style="padding:16px;">
+            <h2 style="margin-top:0;">Suppliers</h2>
+
+            <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px;">
+              <p><b>Total suppliers:</b> <span th:text="${#lists.size(suppliers)}">0</span></p>
+              <p><b>Paid (₪):</b> <span th:text="${#numbers.formatDecimal(suppliersPaid,1,2)}">0.00</span></p>
+              <p><b>Remaining (₪):</b> <span th:text="${#numbers.formatDecimal(suppliersRemaining,1,2)}">0.00</span></p>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:12px;">
+              <!-- Doughnut: Paid vs Remaining -->
+              <div>
+                <h3 style="margin:0 0 .4rem;">Payments Status</h3>
+                <canvas id="chartSuppliersPaid" height="220" aria-label="Suppliers paid vs remaining" role="img"></canvas>
+                <div th:if="${#lists.isEmpty(suppliers)}" class="muted" style="margin-top:6px;">No suppliers yet.</div>
+              </div>
+
+              <!-- Bar: Remaining per Supplier -->
+              <div>
+                <h3 style="margin:0 0 .4rem;">Remaining by Supplier</h3>
+                <canvas id="chartSuppliersRemain" height="220" aria-label="Remaining by supplier" role="img"></canvas>
+                <div th:if="${#lists.isEmpty(suppliers)}" class="muted" style="margin-top:6px;">No suppliers yet.</div>
+              </div>
+            </div>
+
+            <!-- Compact table -->
+            <div style="overflow:auto; margin-top:12px;">
+              <table style="width:100%; border-collapse:collapse;">
+                <thead>
+                  <tr>
+                    <th style="text-align:left; padding:8px; border-bottom:1px solid #eee;">#</th>
+                    <th style="text-align:left; padding:8px; border-bottom:1px solid #eee;">Supplier</th>
+                    <th style="text-align:left; padding:8px; border-bottom:1px solid #eee;">Category</th>
+                    <th style="text-align:left; padding:8px; border-bottom:1px solid #eee;">Full Price</th>
+                    <th style="text-align:left; padding:8px; border-bottom:1px solid #eee;">Deposit</th>
+                    <th style="text-align:left; padding:8px; border-bottom:1px solid #eee;">Remaining</th>
+                    <th style="text-align:left; padding:8px; border-bottom:1px solid #eee;">Due</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:if="${#lists.isEmpty(suppliers)}">
+                    <td colspan="7" style="padding:10px; color:#666;">No suppliers yet.</td>
+                  </tr>
+                  <tr th:each="s, i : ${suppliers}">
+                    <td style="padding:8px;" th:text="${i.index + 1}">1</td>
+                    <td style="padding:8px;" th:text="${s.name}">Vendor</td>
+                    <td style="padding:8px;" th:text="${s.category}">VENUE</td>
+                    <td style="padding:8px;" th:text="${#numbers.formatDecimal(s.fullPrice,1,2)}">0.00</td>
+                    <td style="padding:8px;" th:text="${#numbers.formatDecimal(s.depositAmount,1,2)}">0.00</td>
+                    <td style="padding:8px;" th:text="${#numbers.formatDecimal(s.fullPrice - s.depositAmount,1,2)}">0.00</td>
+                    <td style="padding:8px;" th:text="${#temporals.format(s.dueDate,'dd/MM/yyyy')}">01/01/2026</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="cta" style="margin-top:10px; flex-wrap:wrap;">
+              <a class="btn btn--ghost" th:href="@{/event/suppliers}">Manage suppliers</a>
+            </div>
+      </section>
+
+    </section>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+
+  <!-- Load Chart.js ONCE -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+
+  <!-- Data binding & charts -->
+  <script th:inline="javascript" defer>
+    (function ready(run){
+      if (document.readyState !== 'loading') run();
+      else document.addEventListener('DOMContentLoaded', run);
+    })(function(){
+
+      /* ===== Timeline / Countdown ===== */
+      (function(){
+        const eventDateStr   = /*[[${#temporals.format(report.eventDate, 'yyyy-MM-dd')}]]*/ '2026-01-01';
+        const eventHasPassed = /*[[${report.eventHasPassed}]]*/ false;
+        const daysLeft       = Number(/*[[${report.daysUntilEvent}]]*/ 0);
+
+        const fill = document.getElementById('timelineFill');
+        if (fill){
+          const target = eventHasPassed ? 100 : Math.max(5, Math.min(95, 95 - Math.min(94, daysLeft)));
+          fill.style.width = target + '%';
+          fill.style.transition = 'width .8s ease-out';
+        }
+
+        const holder = document.getElementById('milestones');
+        if (holder && !eventHasPassed){
+          const maxSpan = Math.max(1, daysLeft);
+          [30, 14, 7, 2, 0].forEach(d=>{
+            if (d <= daysLeft){
+              const x = 100 - ((d / maxSpan) * 100);
+              const dot = document.createElement('div');
+              dot.style.position = 'absolute';
+              dot.style.top = '-3px';
+              dot.style.left = `calc(${x}% - 5px)`;
+              dot.style.width = '18px';
+              dot.style.height = '18px';
+              dot.style.borderRadius = '999px';
+              dot.style.border = '2px solid #7c3aed';
+              dot.style.background = '#fff';
+              holder.appendChild(dot);
+            }
+          });
+        }
+      })();
+
+      /* ===== PIE: Expenses by Category ===== */
+      (function(){
+        const catMap = /*[[${expenseAmountByCategory}]]*/ {};
+        const labels = Object.keys(catMap || {});
+        const values = labels.map(k => Number(catMap[k]));
+        const el = document.getElementById('chartByCat');
+        if (el && labels.length){
+          new Chart(el, {
+            type: 'pie',
+            data: { labels, datasets: [{ data: values }] },
+            options: { responsive:true, plugins:{ legend:{ position:'bottom' } } }
+          });
+        }
+      })();
+
+      /* ===== BAR: RSVP by Status ===== */
+      (function(){
+        const rsvpYes  = Number(/*[[${report != null ? report.rsvpYes : 0}]]*/ 0);
+        const rsvpNo   = Number(/*[[${report != null ? report.rsvpNo : 0}]]*/ 0);
+        const rsvpNone = Number(/*[[${report != null ? report.rsvpNoResponse : 0}]]*/ 0);
+
+        const el = document.getElementById('chartRSVPBar');
+        if (!el) return;
+
+        new Chart(el, {
+          type: 'bar',
+          data: {
+            labels: ['Attending', 'Not attending', 'No response'],
+            datasets: [{
+              label: 'Guests',
+              data: [rsvpYes, rsvpNo, rsvpNone]
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { precision: 0 } }
+            }
+          }
+        });
+      })();
+
+    });
+
+    /* ===== SUPPLIERS: Paid vs Remaining (doughnut) ===== */
+    (function(){
+      const paid = Number(/*[[${suppliersPaid}]]*/ 0);
+      const remaining = Number(/*[[${suppliersRemaining}]]*/ 0);
+      const el = document.getElementById('chartSuppliersPaid');
+      if (el && (paid + remaining) > 0) {
+        new Chart(el, {
+          type: 'doughnut',
+          data: { labels: ['Paid','Remaining'], datasets: [{ data: [paid, remaining] }] },
+          options: { responsive:true, plugins:{ legend:{ position:'bottom' } }, cutout:'60%' }
+        });
+      }
+    })();
+
+    /* ===== SUPPLIERS: Remaining by Supplier (bar) ===== */
+    (function(){
+      const remMap = /*[[${suppliersRemainingBySupplier}]]*/ {};
+      const labels = Object.keys(remMap || {});
+      const values = labels.map(k => Number(remMap[k]));
+      const el = document.getElementById('chartSuppliersRemain');
+      if (el && labels.length) {
+        new Chart(el, {
+          type: 'bar',
+          data: { labels, datasets: [{ label: '₪ Remaining', data: values }] },
+          options: {
+            responsive:true,
+            plugins:{ legend:{ display:false } },
+            scales:{ y:{ beginAtZero:true } }
+          }
+        });
+      }
+    })();
+
+  </script>
+</body>
+</html>

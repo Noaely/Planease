@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='Expenses — PlanEase')}"></head>
+<body class="auth-bg">
+  <div th:replace="~{fragments/header :: header}"></div>
+
+  <main class="auth-wrap">
+    <section class="glass-card">
+      <h1 class="auth-title">Expense List</h1>
+
+      <div class="auth-row center">
+        <a th:href="@{/event/add-expense}" class="btn btn-auth btn-gold">+ Add Expense</a>
+        <form th:action="@{/event/expenses/clear}" method="post" style="margin-left:1rem;">
+          <button class="btn btn-auth" style="background:#f8d7da; color:#721c24;" type="submit">Clear All</button>
+        </form>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Description</th>
+              <th>Price</th>
+              <th>Category</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="e,iter : ${expenses}">
+              <td th:text="${iter.index+1}"></td>
+              <td th:text="${e.expenseDescription}"></td>
+              <td th:text="${e.expensePrice}"></td>
+              <td th:text="${e.category}"></td>
+              <td th:text="${e.expenseDate}"></td>
+              <td>
+                <div class="actions">
+                  <a th:href="@{'/event/expense/' + ${iter.index} + '/edit'}" class="btn-sm btn-edit">Edit</a>
+                  <form th:action="@{'/event/expense/' + ${iter.index} + '/delete'}" method="post">
+                    <button type="submit" class="btn-sm btn-delete">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="auth-row">
+        <p><b>Total Expenses:</b> <span th:text="${totalExpenses}"></span></p>
+        <p><b>Remaining Budget:</b> <span th:text="${remainingBudget}"></span></p>
+        <p th:if="${overBudget}" style="color:red;">⚠ Over Budget!</p>
+      </div>
+    </section>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

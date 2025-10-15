@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='Add Expense — PlanEase')}"></head>
+<body class="auth-bg">
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="auth-wrap">
+  <section class="glass-card">
+    <h1 class="auth-title">Add Expense</h1>
+
+    <form th:action="@{/event/add-expense}" method="post" class="auth-form">
+      <label class="field"><span class="field__icon">📝</span>
+        <input type="text" name="description" placeholder="Description" required />
+      </label>
+
+      <label class="field"><span class="field__icon">💰</span>
+        <input type="number" name="price" placeholder="Amount" step="0.01" min="0" required />
+      </label>
+
+      <label class="field"><span class="field__icon">📂</span>
+        <select name="category" required>
+          <option th:each="c : ${categories}" th:value="${c}" th:text="${c}">OTHER</option>
+        </select>
+      </label>
+
+      <button type="submit" class="btn-auth btn-gold">Save Expense</button>
+    </form>
+  </section>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

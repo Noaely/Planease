@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='Guest List — PlanEase')}"></head>
+<body class="auth-bg">
+  <div th:replace="~{fragments/header :: header}"></div>
+
+  <main class="auth-wrap">
+    <section class="glass-card">
+      <h1 class="auth-title">Guest List</h1>
+
+      <div class="auth-row center">
+        <a th:href="@{/event/add-guest}" class="btn btn-auth btn-gold">+ Add Guest</a>
+        <form th:action="@{/event/guests/clear}" method="post" style="margin-left:1rem;">
+          <button class="btn btn-auth" style="background:#f8d7da; color:#721c24;" type="submit">Clear All</button>
+        </form>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="g,iter : ${guests}">
+              <td th:text="${iter.index+1}"></td>
+              <td th:text="${g.guestName}"></td>
+              <td th:text="${g.guestEmail}"></td>
+              <td th:text="${g.guestPhoneNum}"></td>
+              <td th:text="${g.guestStatus}"></td>
+              <td>
+                <div class="actions">
+                  <a th:href="@{'/event/guest/' + ${iter.index} + '/edit'}" class="btn-sm btn-edit">Edit</a>
+                  <form th:action="@{'/event/guest/' + ${iter.index} + '/delete'}" method="post">
+                    <button type="submit" class="btn-sm btn-delete">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

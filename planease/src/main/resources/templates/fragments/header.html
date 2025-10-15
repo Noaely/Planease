@@ -1,0 +1,61 @@
+<!-- templates/fragments/header.html -->
+<header th:fragment="header" class="site-header" role="banner">
+  <!-- marquee בדף הבית בלבד -->
+  <div class="marquee" aria-hidden="true" th:if="${homepage}">
+    <div class="marquee__inner">
+      <span>// Effortless Planning • Premium Experience • Budget & Guests • RSVPs • Vendor Tracking • Visual Insights</span>
+      <span>// Effortless Planning • Premium Experience • Budget & Guests • RSVPs • Vendor Tracking • Visual Insights</span>
+    </div>
+  </div>
+
+  <nav class="nav container" role="navigation" aria-label="Primary">
+    <a th:href="@{/}" class="brand">PlanEase</a>
+
+    <button class="nav__toggle"
+            aria-label="Open menu"
+            aria-expanded="false"
+            onclick="(function(btn){
+              const list=document.getElementById('mainNav');
+              const open=list.classList.toggle('open');
+              btn.setAttribute('aria-expanded', String(open));
+            })(this)">☰</button>
+
+    <ul class="nav__list" id="mainNav">
+      <!-- קישורים ציבוריים (שמאל) -->
+      <li><a th:href="@{/#vendors}">Recommended Vendors</a></li>
+      <li><a th:href="@{/#venues}">Venue Inspiration</a></li>
+      <li><a th:href="@{/#attractions}">Event Attractions</a></li>
+      <li><a th:href="@{/event/create}">Create Event</a></li>
+
+     
+      <!-- מרווח שדוחף את יתר הפריטים לימין -->
+      <li class="nav__spacer"></li>
+
+  
+      <!-- NEW: Checklist (logged-in only) -->
+      <li th:if="${session.user != null}">
+        <a th:href="@{/checklist}">Checklist</a>
+      </li>
+ 
+
+      <!-- פריטי ימין (מיושרים לקצה): My Events + Hello + Logout -->
+      <li th:if="${session.user != null}">
+        <a th:href="@{/event/my-events}">My Events</a>
+      </li>
+
+      <li th:if="${session.user != null}" class="hello-user">
+        Hello <b th:text="${session.user}">username</b>
+      </li>
+
+      <li th:if="${session.user != null}">
+        <form th:action="@{/auth/logout}" method="post" class="logout-form">
+          <button class="btn btn--ghost" type="submit">Logout</button>
+        </form>
+      </li>
+
+      <!-- לא מחובר/ת -->
+      <li th:if="${session.user == null}"><a th:href="@{/auth/login}">Login</a></li>
+      <li th:if="${session.user == null}"><a th:href="@{/auth/register}">Register</a></li>
+    </ul>
+  </nav>
+</header>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='Suppliers — PlanEase')}"></head>
+<body class="auth-bg">
+  <div th:replace="~{fragments/header :: header}"></div>
+
+  <main class="auth-wrap">
+    <section class="glass-card">
+      <h1 class="auth-title">Suppliers List</h1>
+
+      <div class="auth-row center">
+        <a th:href="@{/event/add-supplier}" class="btn btn-auth btn-gold">+ Add Supplier</a>
+        <form th:action="@{/event/suppliers/clear}" method="post" style="margin-left:1rem;">
+          <button class="btn btn-auth" style="background:#f8d7da; color:#721c24;" type="submit">Clear All</button>
+        </form>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Full Price</th>
+              <th>Deposit</th>
+              <th>Due Date</th>
+              <th>Remaining</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="s,iter : ${suppliers}">
+              <td th:text="${iter.index+1}"></td>
+              <td th:text="${s.name}"></td>
+              <td th:text="${s.category}"></td>
+              <td th:text="${s.fullPrice}"></td>
+              <td th:text="${s.depositAmount}"></td>
+              <td th:text="${s.dueDate}"></td>
+              <td th:text="${s.remainingToPay}"></td>
+              <td>
+                <div class="actions">
+                  <form th:action="@{'/event/supplier/' + ${iter.index} + '/delete'}" method="post">
+                    <button type="submit" class="btn-sm btn-delete">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

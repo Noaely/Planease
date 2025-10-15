@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title=${table.name} + ' — שולחן — PlanEase')}"></head>
+<body class="seating">
+  <header th:replace="~{fragments/header :: header}"></header>
+
+  <main class="section">
+    <div class="container">
+
+      <div class="topbar">
+        <a class="link-back" th:href="@{/seating}">← חזרה לרשימת השולחנות</a>
+      </div>
+
+      <section class="card">
+        <div class="header-compact">
+          <div>
+            <h1 class="section__title" th:text="${table.name}">שם שולחן</h1>
+            <p class="muted small subtle-note" th:if="${table.note}" th:text="${table.note}">מסר לשולחן</p>
+          </div>
+          <div class="pill capacity-pill">
+            <span class="label">תפוסה</span>
+            <strong th:text="${#lists.size(table.guests)} + ' / ' + ${table.capacity}">0 / 10</strong>
+          </div>
+        </div>
+
+        <!-- שליטת קיבולת -->
+        <div class="capacity-controls" style="margin-top:8px;">
+          <form th:action="@{|/seating/table/${table.id}/capacity/decrease|}" method="post">
+            <button class="btn btn--ghost btn-sm" type="submit">-1</button>
+          </form>
+
+          <form th:action="@{|/seating/table/${table.id}/capacity/increase|}" method="post">
+            <button class="btn btn--ghost btn-sm" type="submit">+1</button>
+          </form>
+
+          <form th:action="@{|/seating/table/${table.id}/capacity/set|}" method="post" class="form-inline">
+            <label for="cap" class="small muted">קיבולת</label>
+            <input id="cap" name="capacity" type="number" min="0" step="1"
+                   inputmode="numeric" pattern="[0-9]*" required
+                   th:value="${table.capacity}" class="cap-input" />
+            <button class="btn btn--primary btn-sm" type="submit">עדכני</button>
+          </form>
+        </div>
+
+        <!-- רשימת אורחים -->
+        <h2 class="section__subtitle" style="margin-top:18px">אורחים בשולחן</h2>
+
+        <div th:if="${#lists.isEmpty(table.guests)}" class="muted">
+          עדיין אין אורחים בשולחן הזה.
+        </div>
+
+        <div class="table-card" th:if="${!#lists.isEmpty(table.guests)}">
+          <table>
+            <thead>
+              <tr>
+                <th>שם מלא</th>
+                <th>מייל</th>
+                <th>טלפון</th>
+                <th>סטטוס</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- guest fields: fullName, email, phone, rsvpStatus (CONFIRMED/DECLINED/PENDING) -->
+              <tr th:each="g : ${table.guests}">
+                <td th:text="${g.fullName}">שם מלא</td>
+                <td th:text="${g.email}" class="small muted">email@example.com</td>
+                <td th:text="${g.phone}" class="small muted">050-0000000</td>
+                <td>
+                  <span th:if="${g.rsvpStatus == T(model.RSVPStatus).CONFIRMED}">אישר הגעה</span>
+                  <span th:if="${g.rsvpStatus == T(model.RSVPStatus).DECLINED}">לא מגיע</span>
+                  <span th:if="${g.rsvpStatus == T(model.RSVPStatus).PENDING}">אין תשובה</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+    </div>
+  </main>
+</body>
+</html>
